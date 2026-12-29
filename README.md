@@ -122,7 +122,7 @@ transcript reader hides that block and the phone shows it as buttons. Your answe
 
 - The server listens on `127.0.0.1` only. The phone reaches it through `tailscale serve`, which is HTTPS and
   visible only inside your tailnet. **Never use `tailscale funnel`** (that makes it public).
-- A request counts as local only if it did not come through Tailscale (no `X-Forwarded-Host`), so a tailnet caller cannot pose as `localhost`.
+- A request counts as local only if it did not come through Tailscale (no `X-Forwarded-*` or `Tailscale-*` header, not even an empty one), so a tailnet caller cannot pose as `localhost`.
 - Every non-local request must come from a `*.ts.net` host (blocks DNS-rebinding) and carry Tailscale's
   `Tailscale-User-Login` header, which must match `login` in `config.json`.
   Leave `login` empty and **anyone on your tailnet** can drive your PC.

@@ -383,9 +383,10 @@ function serveStatic(res, p) {
 // ---- server + access checks ------------------------------------------------
 const server = http.createServer((req, res) => {
   const host = (req.headers.host || '').split(':')[0].toLowerCase();
-  // tailscale serve passes the caller's Host header through, so "localhost" alone proves nothing. It always sets
-  // X-Forwarded-Host itself: a request that carries it came over the network, whatever its Host says.
-  const local = (host === '127.0.0.1' || host === 'localhost') && !req.headers['x-forwarded-host'];
+  // tailscale serve passes the caller's Host header through, so "localhost" alone proves nothing. Any header a proxy
+  // adds means the request came over the network. Check that it is there, not its value: an empty Host makes it empty.
+  const proxied = Object.keys(req.headers).some(h => /^(x-forwarded-|tailscale-)/.test(h));
+  const local = (host === '127.0.0.1' || host === 'localhost') && !proxied;
   // Host check stops DNS-rebinding pages from reaching this loopback server.
   if (!local && !host.endsWith('.ts.net')) return json(res, 403, { error: 'bad host' });
   if (!local) {

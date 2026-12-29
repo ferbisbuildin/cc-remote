@@ -213,6 +213,9 @@ test('a network request cannot pose as this PC, and an unasked-for claude -p is 
   assert.equal(await call('GET', '/api/state', posing), 403);
   assert.equal(await call('POST', '/api/new', posing), 403);
   assert.equal(await call('POST', '/hook/event', posing), 403);
+  // empty Host from the caller: the proxy sends its own target as Host and an empty X-Forwarded-Host
+  for (const mark of ['x-forwarded-host', 'x-forwarded-for', 'x-forwarded-proto', 'tailscale-user-login'])
+    assert.equal(await call('POST', '/api/new', { host: `127.0.0.1:${port}`, [mark]: '' }), 403, `empty ${mark}`);
   assert.equal(await call('GET', '/api/state', { host: 'pc.tail1.ts.net', 'x-forwarded-host': 'pc.tail1.ts.net', 'tailscale-user-login': 'me@github' }), 200);
   assert.equal(await call('GET', '/api/state', { host: `127.0.0.1:${port}` }), 200);
   // a background run cc-remote did not start never becomes a session
